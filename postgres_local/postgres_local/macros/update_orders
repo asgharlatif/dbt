@@ -1,0 +1,7 @@
+{% macro update_orders() %}
+
+    UPDATE [order]
+    SET total_amount = 1000
+    WHERE total_amount = 120;
+
+{% endmacro %}
