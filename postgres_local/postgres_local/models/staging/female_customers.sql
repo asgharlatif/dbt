@@ -1,3 +1,4 @@
+
 SELECT 
     customer_id, gender, annual_income,profession
 FROM    

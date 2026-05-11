@@ -1,0 +1,17 @@
+version : 2
+
+sources:
+  - name: customers_raw_1
+    schema: staging
+    database: ELT_Demo
+    description: "customer raw data from our source system"
+    tables:
+      - name: customers
+      - name: tableorder
+
+models:
+  - name: all_orders_models
+    description: "larger order data model"    
+    config:
+      materialized: view
+      alias: orders_over_91

@@ -1,0 +1,85 @@
+version: 2
+
+sources:
+  - name: customers_raw
+    schema: staging
+    description: '{{ doc("table_events_1") }}'
+    tables:
+      - name: customers
+      - name: tableorder
+
+models:
+  - name: all_customers
+    description: '{{ doc("table_events_2") }}'
+    tests:
+    - dbt_utils.expression_is_true:
+        arguments:
+          expression: "2+2 = 4"
+    columns:
+      - name: customer_id
+        description: "the unique identifier for each customer"
+        tests:
+          - not_null
+          - unique        
+
+    config:
+      materialized: view
+      alias: all_customers_age_above_20
+
+  - name: all_orders
+    description: "larger order data model"    
+    columns:
+      - name: order_id
+        description: "the unique identifier for each order"
+        tests:
+          - not_null
+          - unique
+      - name: total_amount
+        description: "the total amount for each order"
+        tests:
+          - not_null
+          - accepted_values:
+              values: [120, 45,210,90,180]
+    config:
+      materialized: view
+      alias: orders_over_100
+
+  - name: all_orders_to_products
+    description: '{{ doc("table_events_3") }}'
+    columns:
+      - name: order_id
+        description: "the unique identifier for each order"
+        tests:
+          - not_null
+          - unique          
+      - name: total_amount
+        description: "The price should not be 90$"
+        tests:
+          - test_is_total_amount_90
+    config:
+      materialized: view
+      alias: orders_to_products
+
+  - name: male_customers
+    description: "male customer data model"    
+    config:
+      materialized: view
+      alias: transformed_male_customers
+      
+  - name: female_customers
+    description: "male customer data model"    
+    config:
+      materialized: view 
+      alias: transformed_female_customers
+    
+  - name: test_example
+    description: "a test model to demonstrate dbt functionality"
+    columns:
+      - name: id
+        description: "the unique identifier for each record"
+        tests:
+          - unique
+          - not_null
+    config:
+      materialized: view
+      alias: test_example_view

@@ -4,6 +4,14 @@
 # name or the intended use of these models
 name: 'postgres_local'
 version: '1.0.0'
+config-version: 2
+
+
+vars:
+  # This is a variable that can be used in your dbt project. You can set it to
+  # different values in different environments (e.g. dev, prod) by overriding
+  # it in the `profiles.yml` file.
+  quantity_var: 4
 
 # This setting configures which "profile" dbt uses for this project.
 profile: 'postgres_local'
@@ -22,6 +30,9 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
+on-run-start: "{{ insert_audit('run-start') }}"
+on-run-end: "{{ insert_audit('run-end') }}"
+
 
 # Configuring models
 # Full documentation: https://docs.getdbt.com/docs/configuring-models
@@ -30,7 +41,16 @@ clean-targets:         # directories to be removed by `dbt clean`
 # directory as views. These settings can be overridden in the individual model
 # files using the `{{ config(...) }}` macro.
 models:
+  pre-hook: "INSERT INTO public.dbt_audits (audit_type, created_at) VALUES('pre-hook', CURRENT_TIMESTAMP); commit;" 
+  post-hook: "INSERT INTO public.dbt_audits (audit_type, created_at) VALUES('post-hook', CURRENT_TIMESTAMP); commit;"
   postgres_local:
-    # Config indicated by + and applies to all files under models/example/
-    example:
+    # Config indicated by + and applies to all files under models/staging/
+    staging:
       +materialized: view
+      +schema: staging
+
+seeds:
+  postgres_local:
+    # Config indicated by + and applies to all files under seeds/
+    +schema: staging
+
